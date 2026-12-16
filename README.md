@@ -8,7 +8,7 @@ Built with Godot 4 for the web (WebGL 2, single-threaded).
 
 ![brink. gameplay](docs/media/brink.gif)
 
-**[Play in your browser on itch.io →](https://maqqz.itch.io/brink)**
+**[Play in your browser →](https://brink-tan.vercel.app)**
 
 ## Screenshots
 
@@ -20,16 +20,19 @@ Built with Godot 4 for the web (WebGL 2, single-threaded).
 
 A one-minute gameplay recording with sound: [docs/media/brink-gameplay.mp4](docs/media/brink-gameplay.mp4).
 
+brink. is also on itch.io: [maqqz.itch.io/brink](https://maqqz.itch.io/brink).
+
 ## Controls
 
-| Action | Keys |
-| --- | --- |
-| Roll | W A S D or arrow keys (gamepad left stick) |
-| Brake | Space or Shift |
-| Restart level | R |
-| Pause | Esc or P |
+| Action | Keys | Touch |
+| --- | --- | --- |
+| Roll | W A S D or arrow keys (gamepad left stick) | Put a thumb down anywhere and drag |
+| Brake | Space or Shift | Let go, or drag back |
+| Restart level | R | Pause, then restart |
+| Pause | Esc or P | "pause", top right |
 
 Directions are camera-relative: "forward" is always along the path ahead.
+On phones, play in landscape.
 
 ## Features
 
@@ -60,6 +63,9 @@ Directions are camera-relative: "forward" is always along the path ahead.
 - **Menus and saves.** Title screen over a slowly orbiting level, level select
   with best times, settings (volume, quality, ball colour, timer, fullscreen),
   pause menu. Progress and settings are saved locally.
+- **Touch controls.** A floating thumb-stick appears wherever you touch, with
+  analogue strength and a small dead zone. Phones and tablets get larger
+  interface text, touch hints and medium quality by default.
 - **Quality presets.** High, medium and low adjust shadows, MSAA, mist detail
   and glow for slower machines.
 
@@ -112,6 +118,13 @@ python3 -m http.server 8060 --directory build/web
 Then open http://localhost:8060. The build is single-threaded, so it needs
 no special cross-origin headers. Appending `?args=fps` shows a frame-time
 overlay; `?args=quality=low` or `?args=noshadow` help diagnose slow machines.
+
+To publish, deploy the folder as a static site and push it to itch.io:
+
+```bash
+vercel deploy build/web --prod --project brink
+butler push build/web maqqz/brink:html5 --userversion 1.1.0
+```
 
 ## Regenerating assets
 

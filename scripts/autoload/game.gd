@@ -47,10 +47,39 @@ var settings := {
 
 var storage_ok := true
 
+## True on phones and tablets, or once the player touches the screen; false
+## again as soon as they press a key. The UI swaps hints and shows the stick.
+var touch_mode := false
+signal touch_mode_changed
+
 
 func _ready() -> void:
 	_setup_input()
+	touch_mode = _coarse_pointer()
+	if touch_mode:
+		# Larger type and buttons for fingers; 3D rendering is unaffected.
+		get_tree().root.content_scale_factor = 1.3
 	load_data()
+
+
+func _coarse_pointer() -> bool:
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches", true))
+	return OS.has_feature("mobile")
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not touch_mode:
+		set_touch_mode(true)
+	elif event is InputEventKey and event.pressed and not event.echo and touch_mode:
+		set_touch_mode(false)
+
+
+func set_touch_mode(on: bool) -> void:
+	if touch_mode == on:
+		return
+	touch_mode = on
+	touch_mode_changed.emit()
 
 
 func _setup_input() -> void:
@@ -146,7 +175,10 @@ func load_data() -> void:
 			progress[k] = cfg.get_value("progress", k, progress[k])
 		for k in settings.keys():
 			settings[k] = cfg.get_value("settings", k, settings[k])
-	elif err != ERR_FILE_NOT_FOUND:
+	elif err == ERR_FILE_NOT_FOUND:
+		if touch_mode:
+			settings.quality = "medium"   # phones: a gentler first impression
+	else:
 		storage_ok = false
 
 

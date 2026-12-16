@@ -94,7 +94,7 @@ func read_input() -> Vector2:
 		return bot_input.limit_length(1.0)
 	if not input_enabled:
 		return Vector2.ZERO
-	return Input.get_vector("left", "right", "forward", "back")
+	return (Input.get_vector("left", "right", "forward", "back") + TouchControls.vector).limit_length(1.0)
 
 
 func wants_brake() -> bool:

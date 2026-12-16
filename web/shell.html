@@ -34,6 +34,42 @@ body {
 	outline: none;
 }
 
+#rotate {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 20;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 18px;
+	background: radial-gradient(ellipse at 50% 42%, #2a3946 0%, #192631 45%, #11191f 100%);
+	font-family: 'Outfit', 'Avenir Next', 'Helvetica Neue', sans-serif;
+	font-size: 17px;
+	letter-spacing: 0.08em;
+	color: rgba(233, 226, 216, 0.75);
+	text-align: center;
+	padding: 0 32px;
+}
+
+#rotate .phone {
+	width: 34px;
+	height: 58px;
+	border: 1.5px solid rgba(233, 226, 216, 0.7);
+	border-radius: 7px;
+	animation: tilt 2.6s ease-in-out infinite;
+}
+
+@keyframes tilt {
+	0%, 30% { transform: rotate(0deg); }
+	55%, 85% { transform: rotate(-90deg); }
+	100% { transform: rotate(0deg); }
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+	#rotate { display: flex; }
+}
+
 #status {
 	position: absolute;
 	inset: 0;
@@ -124,9 +160,14 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
+		<div id="rotate"><div class="phone"></div><div>turn your phone sideways to play</div></div>
+
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
+if (window.matchMedia('(pointer: coarse)').matches) {
+	document.getElementById('hint').textContent = 'drag anywhere to roll · best with sound';
+}
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
 

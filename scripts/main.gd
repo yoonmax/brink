@@ -53,6 +53,8 @@ func _ready() -> void:
 	ui.restart_pressed.connect(_restart_level)
 	ui.menu_pressed.connect(_to_menu)
 	Game.apply_settings()
+	if _args.has("touch"):
+		Game.set_touch_mode(true)
 	if _args.has("noshadow"):
 		env.key.shadow_enabled = false
 	if _args.has("noglow"):

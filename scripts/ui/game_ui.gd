@@ -27,6 +27,9 @@ var hud: Control
 var hud_level: Label
 var hud_time: Label
 var hud_hint: Label
+var touch: TouchControls
+var touch_pause: Button
+var credits_keys: Label
 var progress: ProgressTrack
 var announce: VBoxContainer
 var complete: VBoxContainer
@@ -55,6 +58,7 @@ func _ready() -> void:
 	_build_pause()
 	_build_overlays()
 	_build_veil()
+	_apply_touch_mode()
 
 
 func _font(weight: int, spacing: int) -> FontVariation:
@@ -143,7 +147,8 @@ func _wire_button(b: Button) -> void:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.mouse_entered.connect(func():
 		Sfx.play("ui_hover", -16.0, randf_range(0.97, 1.03))
-		b.grab_focus()
+		if not Game.touch_mode:
+			b.grab_focus()
 	)
 	b.focus_entered.connect(func():
 		b.pivot_offset = b.size * 0.5
@@ -458,7 +463,8 @@ func _build_credits_panel() -> Control:
 	var sp := Control.new()
 	sp.custom_minimum_size = Vector2(0, 8)
 	box.add_child(sp)
-	box.add_child(_label("wasd / arrows  roll      space  brake      r  restart      esc  pause", f_light, 15, Color(IVORY, 0.45)))
+	credits_keys = _label("", f_light, 15, Color(IVORY, 0.45))
+	box.add_child(credits_keys)
 	_back_button(box)
 	return _card(box)
 
@@ -482,6 +488,8 @@ func _swap_panel(to: Control) -> void:
 
 
 func _focus_first(c: Control) -> void:
+	if Game.touch_mode:
+		return   # no keyboard focus ring on touch screens: it reads as a selection
 	for n in c.find_children("*", "Button", true, false):
 		var b := n as Button
 		if b.visible and not b.disabled:
@@ -527,7 +535,8 @@ func show_menu() -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(menu_main, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE).set_delay(0.3)
 	tw.tween_property(menu_main, "position:y", 0.0, 1.6).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT).set_delay(0.3)
-	begin_btn.grab_focus.call_deferred()
+	if not Game.touch_mode:
+		begin_btn.grab_focus.call_deferred()
 
 
 func hide_menu(instant := false) -> void:
@@ -594,6 +603,30 @@ func _build_hud() -> void:
 	hud_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hud_hint.position = Vector2(66, -76)
 	hud.add_child(hud_hint)
+
+	touch = TouchControls.new()
+	hud.add_child(touch)
+	touch_pause = Button.new()
+	touch_pause.text = "pause"
+	touch_pause.flat = true
+	touch_pause.focus_mode = Control.FOCUS_NONE
+	touch_pause.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	touch_pause.add_theme_font_override("font", f_ui)
+	touch_pause.add_theme_font_size_override("font_size", 20)
+	for st in ["font_color", "font_hover_color", "font_focus_color"]:
+		touch_pause.add_theme_color_override(st, Color(IVORY, 0.6))
+	touch_pause.add_theme_color_override("font_pressed_color", IVORY)
+	touch_pause.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	touch_pause.position = Vector2(-200, 84)
+	touch_pause.size = Vector2(140, 64)
+	touch_pause.pressed.connect(func():
+		var ev := InputEventAction.new()
+		ev.action = "pause"
+		ev.pressed = true
+		Input.parse_input_event(ev))
+	hud.add_child(touch_pause)
+	touch.blocked.append(touch_pause)
+	Game.touch_mode_changed.connect(_apply_touch_mode)
 
 	announce = VBoxContainer.new()
 	announce.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -808,3 +841,12 @@ func veil_out(duration: float) -> void:
 	tw.tween_interval(0.08)
 	tw.tween_method(func(v): veil_mat.set_shader_parameter("progress", v), 1.0, 0.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(func(): veil.visible = false)
+
+
+func _apply_touch_mode() -> void:
+	var t := Game.touch_mode
+	hud_hint.text = "drag anywhere to roll" if t else "esc  pause      r  restart"
+	touch_pause.visible = t
+	if credits_keys:
+		credits_keys.text = "drag anywhere  roll      pause  menu, restart" if t \
+			else "wasd / arrows  roll      space  brake      r  restart      esc  pause"
