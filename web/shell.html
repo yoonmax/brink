@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="description" content="brink. — a minimalist 3D precision-rolling game.">
+		<title>brink.</title>
+		<style>
+@font-face {
+	font-family: 'Outfit';
+	src: url('outfit.ttf') format('truetype');
+	font-weight: 100 900;
+	font-display: swap;
+}
+
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: #e9e2d8;
+	background: #11191f;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+	background: radial-gradient(ellipse at 50% 42%, #2a3946 0%, #192631 45%, #11191f 100%);
+	transition: opacity 0.9s ease;
+}
+
+#status.fade {
+	opacity: 0;
+}
+
+#mark {
+	font-family: 'Outfit', 'Avenir Next', 'Helvetica Neue', sans-serif;
+	font-weight: 540;
+	font-size: clamp(48px, 7vw, 96px);
+	letter-spacing: 0.08em;
+	color: #e9e2d8;
+	margin-bottom: 0.25em;
+	animation: breathe 3.2s ease-in-out infinite;
+}
+
+#bar {
+	width: min(220px, 40vw);
+	height: 1.5px;
+	background: rgba(233, 226, 216, 0.18);
+	position: relative;
+	overflow: hidden;
+	border-radius: 1px;
+}
+
+#fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 0%;
+	background: #ffe5c6;
+	box-shadow: 0 0 10px rgba(255, 210, 160, 0.8);
+	transition: width 0.25s ease;
+}
+
+#hint {
+	font-family: 'Outfit', 'Avenir Next', 'Helvetica Neue', sans-serif;
+	font-weight: 400;
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	color: rgba(233, 226, 216, 0.42);
+	margin-top: 22px;
+}
+
+#status-notice {
+	display: none;
+	max-width: 520px;
+	margin: 24px 2rem 0;
+	font-family: 'Outfit', sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	text-align: center;
+	color: #e9e2d8;
+	opacity: 0.8;
+}
+
+@keyframes breathe {
+	0%, 100% { opacity: 0.85; }
+	50% { opacity: 1; }
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			brink. needs JavaScript and WebGL 2 to run.
+		</noscript>
+
+		<div id="status">
+			<div id="mark">brink.</div>
+			<div id="bar"><div id="fill"></div></div>
+			<div id="hint">wasd / arrows to roll · best with sound</div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const fill = document.getElementById('fill');
+	const statusNotice = document.getElementById('status-notice');
+	let initializing = true;
+
+	function show() {
+		statusOverlay.style.visibility = 'visible';
+	}
+
+	function hide() {
+		initializing = false;
+		statusOverlay.classList.add('fade');
+		setTimeout(() => statusOverlay.remove(), 950);
+		const canvas = document.getElementById('canvas');
+		canvas.focus();
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		let text = 'An unknown error occurred.';
+		if (err instanceof Error) {
+			text = err.message;
+		} else if (typeof err === 'string') {
+			text = err;
+		}
+		statusNotice.textContent = text;
+		statusNotice.style.display = 'block';
+		document.getElementById('bar').style.display = 'none';
+		document.getElementById('hint').style.display = 'none';
+		show();
+		initializing = false;
+	}
+
+	// Keep keyboard focus on the game after clicks inside the embed.
+	document.addEventListener('pointerdown', () => document.getElementById('canvas').focus());
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		displayFailureNotice('Your browser is missing features this game needs:\n' + missing.join(', ') + '\nPlease try a recent version of Chrome, Firefox, Edge or Safari.');
+		return;
+	}
+	show();
+	// Optional diagnostics: ?args=noshadow,quality=low passes user args to the game.
+	const qa = new URLSearchParams(window.location.search).get('args');
+	engine.startGame({
+		'args': qa ? ['--'].concat(qa.split(',').map((a) => '--' + a)) : [],
+		'onProgress': function (current, total) {
+			if (current > 0 && total > 0) {
+				fill.style.width = Math.min(100, (current / total) * 100).toFixed(1) + '%';
+			}
+		},
+	}).then(() => {
+		fill.style.width = '100%';
+		hide();
+	}, displayFailureNotice);
+}());
+		</script>
+	</body>
+</html>

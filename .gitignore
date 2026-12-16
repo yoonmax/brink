@@ -1,0 +1,28 @@
+# Godot
+.godot/
+*.import.tmp
+export_credentials.cfg
+*.translation
+
+# Builds
+build/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local tooling
+.claude/
+.playwright-mcp/
