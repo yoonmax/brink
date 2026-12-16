@@ -8,7 +8,7 @@ Built with Godot 4 for the web (WebGL 2, single-threaded).
 
 ![brink. gameplay](docs/media/brink.gif)
 
-**[Play in your browser →](https://brink-tan.vercel.app)**
+**[Play in your browser →](https://play-brink.vercel.app)**
 
 ## Screenshots
 
