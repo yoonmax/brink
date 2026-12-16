@@ -8,7 +8,7 @@ Built with Godot 4 for the web (WebGL 2, single-threaded).
 
 ![brink. gameplay](docs/media/brink.gif)
 
-<!-- play-link -->
+**[Play in your browser on itch.io →](https://maqqz.itch.io/brink)**
 
 ## Screenshots
 
